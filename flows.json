@@ -1,0 +1,546 @@
+[
+    {
+        "id": "02e70d9e2b5a73cb",
+        "type": "tab",
+        "label": "air hockey",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "ff7cc6feb843d667",
+        "type": "mqtt in",
+        "z": "02e70d9e2b5a73cb",
+        "name": "",
+        "topic": "hcmus/23127531/airhockey/live",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "e4b063f255ba541d",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 200,
+        "wires": [
+            [
+                "0baf44aa792e6d36",
+                "f13f9677d8d552b9"
+            ]
+        ]
+    },
+    {
+        "id": "0baf44aa792e6d36",
+        "type": "ui-text",
+        "z": "02e70d9e2b5a73cb",
+        "group": "798c1a6a39363280",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "status",
+        "label": "Status:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload.status",
+        "valueType": "msg",
+        "x": 490,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "f19afeb69f4f18ed",
+        "type": "ui-text",
+        "z": "02e70d9e2b5a73cb",
+        "group": "798c1a6a39363280",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "scoreboard",
+        "label": "Score",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": true,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 630,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "f13f9677d8d552b9",
+        "type": "function",
+        "z": "02e70d9e2b5a73cb",
+        "name": "concat",
+        "func": "msg.payload = msg.payload.p1 + \" - \" + msg.payload.p2;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 240,
+        "wires": [
+            [
+                "f19afeb69f4f18ed"
+            ]
+        ]
+    },
+    {
+        "id": "4b0285e6a766eb08",
+        "type": "mqtt in",
+        "z": "02e70d9e2b5a73cb",
+        "name": "",
+        "topic": "hcmus/23127531/airhockey/result",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "e4b063f255ba541d",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 360,
+        "wires": [
+            [
+                "57f8cdd389e94ef4",
+                "a6aa5a166f8f2cd3"
+            ]
+        ]
+    },
+    {
+        "id": "57f8cdd389e94ef4",
+        "type": "function",
+        "z": "02e70d9e2b5a73cb",
+        "name": "Format Match",
+        "func": "const now = new Date();\nconst days = [\"Sun\", \"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"];\nconst pad = (n) => String(n).padStart(2, \"0\");\n\nmsg.payload = {\n    date: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`,\n    time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,\n    day: days[now.getDay()],\n    score: `${msg.payload.p1} - ${msg.payload.p2}`\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 480,
+        "y": 360,
+        "wires": [
+            [
+                "a2f77ecbe78ee685"
+            ]
+        ]
+    },
+    {
+        "id": "a2f77ecbe78ee685",
+        "type": "http request",
+        "z": "02e70d9e2b5a73cb",
+        "name": "POST Firebase",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://iot-airhockey-default-rtdb.asia-southeast1.firebasedatabase.app/matches.json",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 680,
+        "y": 360,
+        "wires": [
+            [
+                "41a28e37dfebeb52",
+                "92c7e778f67a3100"
+            ]
+        ]
+    },
+    {
+        "id": "60294129d6eb078b",
+        "type": "inject",
+        "z": "02e70d9e2b5a73cb",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 470,
+        "y": 440,
+        "wires": [
+            [
+                "41a28e37dfebeb52"
+            ]
+        ]
+    },
+    {
+        "id": "41a28e37dfebeb52",
+        "type": "http request",
+        "z": "02e70d9e2b5a73cb",
+        "name": "GET Firebase",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "https://iot-airhockey-default-rtdb.asia-southeast1.firebasedatabase.app/matches.json",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 780,
+        "y": 440,
+        "wires": [
+            [
+                "475f7c4faf0d20c8",
+                "e55853b2f242f3d5"
+            ]
+        ]
+    },
+    {
+        "id": "475f7c4faf0d20c8",
+        "type": "function",
+        "z": "02e70d9e2b5a73cb",
+        "name": "Parse Table",
+        "func": "const data = msg.payload || {};\nconst rows = Object.values(data).reverse(); // Ván mới nhất lên đầu\nmsg.payload = rows.map(item => ({\n    Date: item.date,\n    Time: item.time,\n    Score: item.score\n}));\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 480,
+        "wires": [
+            [
+                "b209f7ce4efabf13"
+            ]
+        ]
+    },
+    {
+        "id": "b209f7ce4efabf13",
+        "type": "ui-table",
+        "z": "02e70d9e2b5a73cb",
+        "group": "7dbdb9d50f5a841b",
+        "name": "Table",
+        "label": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "maxrows": "10",
+        "passthru": false,
+        "autocols": true,
+        "showSearch": true,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 1150,
+        "y": 480,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e55853b2f242f3d5",
+        "type": "function",
+        "z": "02e70d9e2b5a73cb",
+        "name": "Parse Chart",
+        "func": "const data = msg.payload || {};\nconst order = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"];\nconst counts = { Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0, Sun: 0 };\n\nObject.values(data).forEach(item => {\n    if (counts[item.day] !== undefined) counts[item.day]++;\n});\n\nmsg.payload = order.map(d => ({ x: d, y: counts[d] }));\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 400,
+        "wires": [
+            [
+                "e7decca68b2301e2"
+            ]
+        ]
+    },
+    {
+        "id": "e7decca68b2301e2",
+        "type": "ui-chart",
+        "z": "02e70d9e2b5a73cb",
+        "group": "cb48359ee971a3ae",
+        "name": "chart",
+        "label": "Weekly Plays",
+        "order": 9007199254740991,
+        "chartType": "bar",
+        "category": "Plays",
+        "categoryType": "str",
+        "xAxisLabel": "Day",
+        "xAxisProperty": "x",
+        "xAxisPropertyType": "property",
+        "xAxisType": "category",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "Plays",
+        "yAxisProperty": "y",
+        "yAxisPropertyType": "property",
+        "ymin": "0",
+        "ymax": "",
+        "bins": 10,
+        "action": "replace",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 8,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1150,
+        "y": 400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "a6aa5a166f8f2cd3",
+        "type": "debug",
+        "z": "02e70d9e2b5a73cb",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 400,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "92c7e778f67a3100",
+        "type": "debug",
+        "z": "02e70d9e2b5a73cb",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1000,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "e4b063f255ba541d",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "broker.hivemq.com",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "798c1a6a39363280",
+        "type": "ui-group",
+        "name": "text",
+        "page": "8f17005a65abc7d0",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "7dbdb9d50f5a841b",
+        "type": "ui-group",
+        "name": "table",
+        "page": "8f17005a65abc7d0",
+        "width": 6,
+        "height": 1,
+        "order": -1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "cb48359ee971a3ae",
+        "type": "ui-group",
+        "name": "chart",
+        "page": "8f17005a65abc7d0",
+        "width": 6,
+        "height": 1,
+        "order": -1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "8f17005a65abc7d0",
+        "type": "ui-page",
+        "name": "Air Hockey Table IoT Dashboard",
+        "ui": "2095d869ccdaa3a9",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "4dc69d02721f17e2",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "2095d869ccdaa3a9",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "4dc69d02721f17e2",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "0cc9caf5050c8f3d",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.36.0"
+        }
+    }
+]
